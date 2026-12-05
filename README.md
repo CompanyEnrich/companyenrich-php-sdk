@@ -6,6 +6,10 @@ The official PHP client for the [CompanyEnrich API](https://companyenrich.com): 
 
 It requires PHP 8.1 or newer with the `curl` and `json` extensions, and has no Composer dependencies.
 
+## API version
+
+This SDK uses API v2 for every request. The package version is independent of the API version: SDK 1.x calls `/v2` endpoints. Use `https://api.companyenrich.com` as the base URL; the SDK adds `/v2` to each endpoint.
+
 ## Install
 
 ```sh
@@ -75,6 +79,8 @@ if ($lookup['status'] === 'found') {
     echo $lookup['email'], ' ', $lookup['certainty'] ?? '', PHP_EOL;
 }
 ```
+
+People filters also accept `state` and `city` IDs from the geo state and city searches. These filters accept a single ID, an array of IDs, or matching rules such as `{ "in": [1], "notIn": [2] }`. Person locations may include `state` and `city` objects when resolved. Company responses may include `reportedIndustry` and `reportedEmployees` alongside the existing industry and employee fields.
 
 ## Semantic and lookalike search
 

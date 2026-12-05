@@ -90,6 +90,32 @@ final class ResourcesTest extends TestCase
         self::assertMatchesRegularExpression('#^' . preg_replace('/\{[^}]+\}/', '[^/]+', $template) . '$#', $this->pathOf());
     }
 
+    public function testCurrentV2LocationFiltersAndResponseFields(): void
+    {
+        $filter = ['state' => ['in' => [1], 'notIn' => [2]], 'city' => [3, 4]];
+        $person = [
+            'id' => 42,
+            'location' => [
+                'state' => ['id' => 1, 'name' => 'California', 'code' => 'US-CA'],
+                'city' => ['id' => 3, 'name' => 'San Francisco'],
+            ],
+        ];
+        $company = ['reportedIndustry' => 'Software Development', 'reportedEmployees' => '51-200'];
+        $client = $this->clientWith([
+            self::json(['items' => [$person]]), self::json(['count' => 1]),
+            self::json(['items' => []]), self::json(['id' => self::UUID]), self::json($company),
+        ]);
+        $page = $client->people->search(filter: $filter);
+        $client->people->count(filter: $filter);
+        $client->people->preview(filter: $filter);
+        $client->people->searchExport->create(10, filter: $filter);
+        self::assertSame([$person], $page['items']);
+        self::assertSame($company, $client->companies->enrich('example.com'));
+        for ($index = 0; $index < 4; $index++) {
+            self::assertSame($filter, $this->bodyOf($index)['filter']);
+        }
+    }
+
     public function testWalksEveryPageForwardingTheCursorAndParams(): void
     {
         $client = $this->clientWith([
